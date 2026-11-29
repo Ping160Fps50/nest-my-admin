@@ -75,7 +75,7 @@ export class AdminApiService {
     // Without `audit` nothing is recorded: the audit log is not even a participant.
     this.writes = new WriteRunner(options, this.logger, [filesParticipant(files), ...(audit.enabled ? [auditParticipant(audit)] : [])]);
     this.pages = new PageService({ pages, policy, options, files, writes: this.writes });
-    this.actions = new ActionService({ policy, options, logger: this.logger, writes: this.writes, record: (entry, entity, ctx) => this.record(entry, entity, ctx) });
+    this.actions = new ActionService({ policy, options, logger: this.logger, writes: this.writes, record: (entry, entity, ctx) => this.recordAsRead(entry, entity, ctx) });
     this.inlines = new InlineReader({
       policy,
       serialize: (entry, entities, ctx) => this.fullRecords(entry, entities, ctx),
@@ -395,6 +395,15 @@ export class AdminApiService {
     const entity = checkFoundRecord(await resource.findOne(id, ctx), `${resource.constructor.name}.findOne()`);
     if (!entity) throw new AdminNotFoundError(`${schema.label} "${rawId}" not found`);
     await this.policy.requireInScope(entry, id, rawId, 'view', ctx); // a findOne override may ignore scopes
+    return this.recordAsRead(entry, entity, ctx);
+  }
+
+  /**
+   * The record as its page reads it: `_inlines` and what the page shows beside the form. A record action answers with
+   * it too, because the form starts over from that answer: without `_inlines` it would show no inline rows, and a
+   * save would leave them out of `order` ("order must list every row").
+   */
+  private async recordAsRead(entry: RegisteredResource, entity: object, ctx: AdminContext): Promise<AdminRecord> {
     const record = await this.record(entry, entity, ctx);
     if (entry.inlines.length > 0) await this.inlines.readInto(record, entry, entity, ctx);
     await this.recordPage(entry, entity, record, ctx);
