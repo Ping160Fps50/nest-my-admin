@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ImageOff, Star, TriangleAlert, X } from 'lucide-react';
+import { ExternalLink, ImageOff, Star, TriangleAlert, X } from 'lucide-react';
 import type { FieldSchema, FormLayoutInline, ResourceSchema } from '@nest-my-admin/core/contract';
 import { DropZone, UploadProblems, UploadProgress } from '@/app/file-input';
 import { useReorder, useUploads } from '@/app/use-uploads';
@@ -142,6 +142,14 @@ export function InlineGallery({ inline, child, rows, onChange, fields, errors, c
                   {canRemove(row) && (
                     <Button type="button" variant="secondary" size="icon-xs" className="shadow" aria-label={t('inline.remove', { name })} onClick={() => remove(row.key)}>
                       <X />
+                    </Button>
+                  )}
+                  {file?.url && (
+                    // The full picture in a new tab: the thumbnail itself opens the row's details.
+                    <Button asChild variant="secondary" size="icon-xs" className="shadow">
+                      <a href={file.url} target="_blank" rel="noopener noreferrer" aria-label={t('upload.open', { name })} title={t('upload.open', { name })}>
+                        <ExternalLink />
+                      </a>
                     </Button>
                   )}
                   {ordered && index > 0 && (

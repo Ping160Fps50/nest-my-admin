@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, ImageOff, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, ImageOff, X } from 'lucide-react';
 import { DropZone, UploadProblems, UploadProgress, type FileFieldProps } from '@/app/file-input';
 import { useFileField, useReorder } from '@/app/use-uploads';
 import { Button } from '@/components/ui/button';
@@ -44,6 +44,13 @@ export function ImageInput(props: FileFieldProps) {
                 <Button type="button" variant="secondary" size="icon-xs" className="absolute end-1 top-1 shadow" aria-label={t('upload.remove', { name: file.name })} onClick={() => remove(index)}>
                   <X />
                 </Button>
+                {file.url && (
+                  <Button asChild variant="secondary" size="icon-xs" className="absolute start-1 top-1 shadow">
+                    <a href={file.url} target="_blank" rel="noopener noreferrer" aria-label={t('upload.open', { name: file.name })} title={t('upload.open', { name: file.name })}>
+                      <ExternalLink />
+                    </a>
+                  </Button>
+                )}
                 {sortable && (
                   <div className="absolute inset-x-1 bottom-1 flex justify-between">
                     <Button type="button" variant="secondary" size="icon-xs" className="shadow" disabled={index === 0} aria-label={t('list.moveUp', { name: file.name })} onClick={() => move(index, index - 1)}>
