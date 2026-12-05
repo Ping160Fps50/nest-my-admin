@@ -31,6 +31,7 @@ import { asideValues, fieldWarnings, layoutModel, shownBesideMain, summaryRows }
 import { isShown } from '@/lib/show-if';
 import { slugify } from '@/lib/slug';
 import { validatePayload } from '@/lib/validate';
+import { useLiveErrors } from '@/lib/live-errors';
 
 type Mode = 'create' | 'edit';
 
@@ -174,6 +175,7 @@ function RecordForm({ schema, mode, id, record, source, saved, onChanged, tab: o
   const typedSlugs = useRef(new Set(fields.filter((field) => field.widget === 'slug' && initial[field.name] !== '').map((field) => field.name)));
 
   function change(name: string, value: FormValue) {
+    live.touch(name);
     noteTyped(fields, typedFills.current, name, value);
     setValues((previous) => {
       const next = { ...previous, [name]: value };
@@ -266,6 +268,18 @@ function RecordForm({ schema, mode, id, record, source, saved, onChanged, tab: o
   /** Fields hidden by `showIf` are not sent (and not checked): hiding is presentation, the server keeps their values. */
   const visible = fields.filter((field) => isShown(field, values));
 
+  /** The checks a save runs on this form's own fields (conversion errors win for the same field). */
+  function ruleErrorsOf(payload: Record<string, unknown>, errors: Record<string, string[]>) {
+    const formMode = mode === 'create' ? 'create' : 'update';
+    const constraints = Object.fromEntries(Object.entries(schema.form.constraints[formMode]).filter(([name]) => visible.some((field) => field.name === name.split('.')[0])));
+    return { ...validatePayload(payload, constraints, formMode), ...errors };
+  }
+  // Each field is checked as it is filled in, not only on save.
+  const live = useLiveErrors(values, () => {
+    const own = toPayload(visible, values, mode === 'edit' ? initial : undefined);
+    return ruleErrorsOf(own.payload, own.errors);
+  }, setFieldErrors);
+
   function payloadOf() {
     const own = toPayload(visible, values, mode === 'edit' ? initial : undefined);
     const children = inlinePayload(inlines, schema.inlines ?? {}, initialRows, rows, (inline, count) =>
@@ -288,10 +302,7 @@ function RecordForm({ schema, mode, id, record, source, saved, onChanged, tab: o
       return;
     }
     const { payload, errors, inlineErrors: rowErrors } = payloadOf();
-    const formMode = mode === 'create' ? 'create' : 'update';
-    const constraints = Object.fromEntries(Object.entries(schema.form.constraints[formMode]).filter(([name]) => visible.some((field) => field.name === name.split('.')[0])));
-    const ruleErrors = validatePayload(payload, constraints, formMode);
-    const allErrors = { ...ruleErrors, ...errors }; // conversion errors ("must be a number") win for the same field
+    const allErrors = ruleErrorsOf(payload, errors);
     setFieldErrors(allErrors);
     setInlineErrors(rowErrors);
     setFormError(null);

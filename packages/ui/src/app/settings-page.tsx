@@ -16,6 +16,7 @@ import { api, describeError } from '@/lib/api';
 import { shownErrors } from '@/lib/form-errors';
 import type { FormValue, FormValues } from '@/lib/form-values';
 import { pageFormValues, pagePayload, validatePagePayload } from '@/lib/page-form';
+import { useLiveErrors } from '@/lib/live-errors';
 import { usePage } from '@/lib/queries';
 import { isShown } from '@/lib/show-if';
 import { cn } from '@/lib/utils';
@@ -49,7 +50,15 @@ function SettingsForm({ page }: { page: PageResponse }) {
   const formRef = useRef<HTMLFormElement>(null);
   useSaveShortcut(formRef);
 
-  const change = (name: string, value: FormValue) => setValues((previous) => ({ ...previous, [name]: value }));
+  // Each field is checked as it is filled in, not only on save.
+  const live = useLiveErrors(values, () => {
+    const { payload, errors } = pagePayload(schema.fields, values, initial);
+    return { ...validatePagePayload(payload, schema), ...errors };
+  }, setFieldErrors);
+  const change = (name: string, value: FormValue) => {
+    live.touch(name);
+    setValues((previous) => ({ ...previous, [name]: value }));
+  };
 
   const save = useMutation({
     mutationFn: (changes: Record<string, unknown>) => api.savePage(schema.name, changes),
@@ -63,6 +72,7 @@ function SettingsForm({ page }: { page: PageResponse }) {
       setInitial(next);
       setValues(next);
       setReplacing([]);
+      live.reset();
       setFieldErrors({});
       setNotice(t('form.savedName', { name: stored.schema.label }));
     },
