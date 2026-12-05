@@ -2,6 +2,10 @@
 
 Newest first. Upgrade all packages together (`nest-my-admin`, or every `@nest-my-admin/*` at one version).
 
+## Upgrading to 0.10.6
+
+Nothing to change. Fixed: a record action (`POST /resources/:r/actions/:a`) now answers with the record as `GET` reads it, with `_inlines` and the record page's `_aside` and `_computed`. Before, the form started again from a record without `_inlines`: after an action it showed no inline rows, and a save that added a row was refused with "order must list every row; missing: …".
+
 ## Upgrading to 0.10.5
 
 Nothing to change. New: `display: 'gallery'` on an inline node, for a parent's pictures. It shows one box of thumbnails, with one child row per picture. It needs `order`, and the picture is the first single-file `image` field in `fields`. Several files chosen or dropped at once become a row each (up to `max`). Each thumbnail has × (remove) and ☆ (make it the first), thumbnails reorder by dragging, and the other fields of the chosen picture are edited below the box.
