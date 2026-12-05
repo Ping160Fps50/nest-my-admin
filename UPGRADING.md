@@ -4,7 +4,7 @@ Newest first. Upgrade all packages together (`nest-my-admin`, or every `@nest-my
 
 ## Upgrading to 0.10.6
 
-Nothing to change. Fixed: a record action (`POST /resources/:r/actions/:a`) now answers with the record as `GET` reads it, with `_inlines` and the record page's `_aside` and `_computed`. Before, the form started again from a record without `_inlines`: after an action it showed no inline rows, and a save that added a row was refused with "order must list every row; missing: …".
+Nothing to change. Fixed: a record action (`POST /resources/:r/actions/:a`) now answers with the record as `GET` reads it, with `_inlines` and the record page's `_aside` and `_computed`. Before, the form started again from a record without `_inlines`: after an action it showed no inline rows, and a save that added a row was refused with "order must list every row; missing: …". New: a stored picture in an `image` field or an inline gallery has an open button (↗) that shows the full picture in a new tab.
 
 ## Upgrading to 0.10.5
 
