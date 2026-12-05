@@ -13,6 +13,7 @@ import { applyFills, noteTyped } from '@/lib/fill-from';
 import { toFormValues, toPayload, type FormValues } from '@/lib/form-values';
 import { isShown } from '@/lib/show-if';
 import { validatePayload } from '@/lib/validate';
+import { useLiveErrors } from '@/lib/live-errors';
 
 interface ActionDialogProps {
   /** The resource the action belongs to. */
@@ -48,13 +49,19 @@ export function ActionDialog({ resource, action, count, subject, running, error,
   const server = error && !superseded ? shownErrors(error, fields.map((field) => field.name)) : { fields: {}, form: null };
   const fieldErrors = { ...server.fields, ...clientErrors };
 
+  function errorsOf() {
+    const { payload, errors } = toPayload(shown, values);
+    const constraints = Object.fromEntries(Object.entries(action.input?.constraints ?? {}).filter(([name]) => shown.some((field) => field.name === name.split('.')[0])));
+    return { payload, all: { ...validatePayload(payload, constraints, 'create'), ...errors } };
+  }
+  // Each input is checked as it is filled in, not only on run.
+  const live = useLiveErrors(values, () => errorsOf().all, setClientErrors);
+
   function submit(event: FormEvent) {
     event.preventDefault();
     event.stopPropagation(); // the dialog is a React child of the page's form: its submit must not save the record
     if (!action.input) return onRun(undefined);
-    const { payload, errors } = toPayload(shown, values);
-    const constraints = Object.fromEntries(Object.entries(action.input.constraints).filter(([name]) => shown.some((field) => field.name === name.split('.')[0])));
-    const all = { ...validatePayload(payload, constraints, 'create'), ...errors };
+    const { payload, all } = errorsOf();
     setClientErrors(all);
     setSuperseded(Object.keys(all).length > 0);
     if (Object.keys(all).length === 0) onRun(payload);
@@ -66,6 +73,7 @@ export function ActionDialog({ resource, action, count, subject, running, error,
     const field = shown.find((candidate) => candidate.name === name);
     if (!field || !action.input) return null;
     const change = (value: FormValues[string]) => {
+      live.touch(name);
       noteTyped(fields, typedFills.current, name, value);
       setValues((previous) => applyFills(fields, { ...previous, [name]: value }, typedFills.current));
     };
