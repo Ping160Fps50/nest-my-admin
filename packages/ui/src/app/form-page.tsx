@@ -31,7 +31,7 @@ import { asideValues, fieldWarnings, layoutModel, shownBesideMain, summaryRows }
 import { isShown } from '@/lib/show-if';
 import { slugify } from '@/lib/slug';
 import { validatePayload } from '@/lib/validate';
-import { useLiveErrors } from '@/lib/live-errors';
+import { mergeLiveInlineErrors, touchInline, useAfterTyping, useLiveErrors, type TouchedInline } from '@/lib/live-errors';
 
 type Mode = 'create' | 'edit';
 
@@ -222,6 +222,7 @@ function RecordForm({ schema, mode, id, record, source, saved, onChanged, tab: o
         setInitialRows(nextRows);
         setRows(nextRows);
         setInlineErrors({});
+        touchedInlines.current = {};
         setNotice(t('form.savedName', { name: title }));
         await queryClient.invalidateQueries({ queryKey: ['record', schema.name, id] });
         return;
@@ -279,13 +280,24 @@ function RecordForm({ schema, mode, id, record, source, saved, onChanged, tab: o
     const own = toPayload(visible, values, mode === 'edit' ? initial : undefined);
     return ruleErrorsOf(own.payload, own.errors);
   }, setFieldErrors);
+  // Inline rows too: each edited cell is checked once typing pauses, and the row count once rows are added or removed.
+  const touchedInlines = useRef<Record<string, TouchedInline>>({});
+  useAfterTyping(rows, () => {
+    if (Object.keys(touchedInlines.current).length === 0) return;
+    const found = payloadOf(false).inlineErrors;
+    setInlineErrors((previous) => {
+      const next = mergeLiveInlineErrors(previous, found, touchedInlines.current);
+      return JSON.stringify(next) === JSON.stringify(previous) ? previous : next;
+    });
+  });
 
-  function payloadOf() {
+  /** The save's payload and its errors; `remember: false` for a live check, which must not replace what the last save sent. */
+  function payloadOf(remember = true) {
     const own = toPayload(visible, values, mode === 'edit' ? initial : undefined);
     const children = inlinePayload(inlines, schema.inlines ?? {}, initialRows, rows, (inline, count) =>
       inline.min !== undefined && count < inline.min ? t('inline.countMin', { min: inline.min, count }) : count > inline.max ? t('inline.countMax', { max: inline.max, count }) : null,
     );
-    sentInlines.current = children.changes;
+    if (remember) sentInlines.current = children.changes;
     return { payload: children.changes ? { ...own.payload, _inlines: children.changes } : own.payload, errors: own.errors, inlineErrors: children.errors };
   }
 
@@ -338,7 +350,10 @@ function RecordForm({ schema, mode, id, record, source, saved, onChanged, tab: o
         inline={inline}
         child={child}
         rows={rows[inline.inline] ?? []}
-        onChange={(next) => setRows((previous) => ({ ...previous, [inline.inline]: next }))}
+        onChange={(next) => {
+          touchInline((touchedInlines.current[inline.inline] ??= { cells: new Map(), rows: false }), rows[inline.inline] ?? [], next);
+          setRows((previous) => ({ ...previous, [inline.inline]: next }));
+        }}
         readOnly={!canUpdate || viewing || inline.readonly === true || truncated !== undefined}
         errors={inlineErrors[inline.inline]}
         parent={schema.name}
