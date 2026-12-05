@@ -84,6 +84,7 @@ export function toLayoutInline(inline: RegisteredInline, label: string | undefin
     ...(inline.readonly ? { readonly: true as const } : {}),
     ...(inline.computed.length > 0 ? { computed: [...inline.computed] } : {}),
     ...(inline.node.existingOnly ? { existingOnly: true as const } : {}),
+    ...(inline.node.exclusive !== undefined ? { exclusive: [...inline.node.exclusive] } : {}),
     ...(inline.node.cards?.markFirst !== undefined ? { markFirst: text(inline.node.cards.markFirst, inline.node.key === undefined ? undefined : `form.${inline.node.key}.markFirst`) } : {}),
   };
 }
@@ -130,6 +131,10 @@ function resolveInline(entry: RegisteredResource, node: LayoutInlineConfig, entr
   }
   for (const key of node.computed ?? []) if (!child.computed.has(key)) fail(`${where}: computed: "${key}" is not a list.computed column of ${childName}${didYouMean(key, [...child.computed.keys()])}`);
   const fields = node.fields ? [...node.fields] : child.schema.form.update.filter((name) => name !== link);
+  for (const name of node.exclusive ?? []) {
+    if (!fields.includes(name)) fail(`${where}: exclusive: "${name}" is not a field the inline shows${didYouMean(name, fields)}`);
+    if (fieldOf(name)?.type !== 'boolean') fail(`${where}: exclusive: "${name}" is not a yes/no field of ${childName}`);
+  }
   // A gallery's picture: the first image field it shows that holds one file (a `many` field is already a gallery).
   const image = node.display === 'gallery' ? fields.find((name) => { const field = fieldOf(name); return field?.widget === 'image' && field.file?.many !== true; }) : undefined;
   if (node.display === 'gallery' && image === undefined) fail(`${where}: a gallery shows its rows as pictures: list a single-file image field of ${childName} in fields`);

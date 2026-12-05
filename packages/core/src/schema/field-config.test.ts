@@ -166,6 +166,9 @@ describe('layout', () => {
     expect(bad({ min: -1 })).toThrow('inline ChildAdmin: min: must be an integer from 0 to max (100)');
     expect(bad({ min: 3, max: 2 })).toThrow('min: must be an integer from 0 to max (2)');
     expect(bad({ min: 1.5 })).toThrow('min: must be an integer');
+    expect(bad({ exclusive: [] })).toThrow('inline ChildAdmin: exclusive: must list field names');
+    expect(bad({ exclusive: ['a', 'a'] })).toThrow('inline ChildAdmin: exclusive: a field is listed twice');
+    expect(() => checkLayout([{ inline, exclusive: ['a'] }], names, fail, { inlines: true })).not.toThrow();
     expect(bad({ fields: [] })).toThrow('inline ChildAdmin: fields: must list at least one field');
     expect(bad({ fields: ['a', 'a'] })).toThrow('inline ChildAdmin: fields: "a" is listed twice');
     expect(bad({ order: 3 as unknown as string })).toThrow('inline ChildAdmin: order: must be a field name');

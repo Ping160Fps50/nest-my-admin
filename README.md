@@ -868,6 +868,7 @@ export class OrderAdmin extends AdminResourceBase<Order> {
   ```
 - **`fields`**: which of the child's form fields the inline shows, in order (default: the child's update form fields without the link). Fields it does not show keep their stored values, and their DTO defaults on create.
 - **`order`**: a number field of the child. Rows are read sorted by it (then by key), and dragging or the up/down buttons write 0, 1, 2… into it on save. Without it rows go by key and cannot be reordered.
+- **`exclusive`**: yes/no fields of the child that at most one row may have on, such as a product's default variant (`exclusive: ['isDefault']`). Ticking it in one row unticks it in the others, in the form. Each must be a `boolean` field the inline shows (boot error otherwise). The server does not enforce it: keep the rule in your service, or a partial unique index, for writes from elsewhere.
 - **`min`**, **`max`** (default 100, at most 500): how many rows a save may leave, checked on the server after the changes (422 on the inline). `max` is also how many rows are read: a record with more shows them read-only, with a link to the child's list filtered by the parent.
 - One level only: an inline cannot contain inlines (boot error). A child may be inlined into more than one parent (with different links).
 

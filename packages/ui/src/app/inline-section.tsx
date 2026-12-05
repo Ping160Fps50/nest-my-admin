@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { fieldWarnings } from '@/lib/record-layout';
 import { useT } from '@/i18n';
 import { dependencyValues, type FormValue, type FormValues } from '@/lib/form-values';
-import { inlineFields, lockedFields, newInlineRow, type InlineErrors, type InlineRow } from '@/lib/inline-changes';
+import { inlineFields, lockedFields, newInlineRow, withCellValue, type InlineErrors, type InlineRow } from '@/lib/inline-changes';
 import { cn } from '@/lib/utils';
 
 interface InlineSectionProps {
@@ -67,7 +67,7 @@ export function InlineSection({ inline, child, rows, onChange, readOnly, errors,
   }
   const add = () => onChange(append(rows, [{}]));
   const gallery = inline.display === 'gallery';
-  const update = (key: string, name: string, value: FormValue) => onChange(rows.map((row) => (row.key === key ? { ...row, values: { ...row.values, [name]: value } } : row)));
+  const update = (key: string, name: string, value: FormValue) => onChange(withCellValue(rows, key, name, value, inline.exclusive));
   const remove = (key: string) => onChange(rows.filter((row) => row.key !== key));
   function move(from: number, to: number) {
     if (to < 0 || to >= rows.length || from === to) return;

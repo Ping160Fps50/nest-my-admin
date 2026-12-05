@@ -23,6 +23,7 @@ class Picture {
   @Column({ type: 'varchar', length: 300, nullable: true }) path: string | null;
   @Column({ length: 120, default: '' }) alt: string;
   @Column({ type: 'int', default: 0 }) sort: number;
+  @Column({ type: 'boolean', default: false }) cover: boolean;
   @Column({ type: 'int' }) productId: number;
   @ManyToOne(() => Product, (product) => product.pictures, { onDelete: 'CASCADE' }) @JoinColumn({ name: 'productId' }) product: Relation<Product>;
 }
@@ -35,7 +36,7 @@ class PictureAdmin extends AdminResourceBase<Picture> {
 @AdminResource(Product, { title: 'name' })
 class ProductAdmin extends AdminResourceBase<Product> {
   form: FormConfig = {
-    layout: [{ fields: ['name'] }, { section: 'Pictures', inline: PictureAdmin, display: 'gallery', fields: ['path', 'alt'], order: 'sort', max: 10, cards: { markFirst: 'Main picture' } }],
+    layout: [{ fields: ['name'] }, { section: 'Pictures', inline: PictureAdmin, display: 'gallery', fields: ['path', 'alt', 'cover'], order: 'sort', max: 10, cards: { markFirst: 'Main picture' }, exclusive: ['cover'] }],
   };
 }
 
@@ -66,7 +67,7 @@ describe(`a gallery inline (${TEST_DB})`, () => {
   test('the schema names the display and the picture field', async () => {
     const schema = (await api().get('/admin/api/meta/resources/product')).body as ResourceSchema;
     const node = (schema.form.layout ?? []).flatMap((item) => ('inline' in item ? [item] : []))[0];
-    expect(node).toMatchObject({ inline: 'picture', display: 'gallery', image: 'path', order: 'sort', markFirst: 'Main picture' });
+    expect(node).toMatchObject({ inline: 'picture', display: 'gallery', image: 'path', order: 'sort', markFirst: 'Main picture', exclusive: ['cover'] });
   });
 
   test('several pictures uploaded at once are saved as one row each, in the order chosen (the first is the main one)', async () => {

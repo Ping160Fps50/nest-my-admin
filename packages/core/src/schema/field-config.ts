@@ -65,6 +65,12 @@ export interface LayoutInlineConfig {
   computed?: string[];
   /** Cards: a marker on the first card in `order` (the product's «main picture»). */
   cards?: { markFirst?: LocalizedText };
+  /**
+   * Yes/no fields that at most one row may have on (a product's «default» variant): ticking it in one row unticks it in
+   * the others, in the form. The fields must be boolean fields of the child that the inline shows. The server does not
+   * enforce it: keep the rule in your service (or a unique index) for writes from elsewhere.
+   */
+  exclusive?: string[];
 }
 
 /** Label and value rows in a card (an order's totals): fields of the record, or its computed columns (`list.computed`). */
@@ -409,6 +415,10 @@ function checkInlineShape(node: LayoutInlineConfig, fail: (message: string) => n
   if (node.order !== undefined && !isFieldName(node.order)) fail(`${where}: order: must be a field name`);
   if (node.computed !== undefined && (!Array.isArray(node.computed) || node.display !== 'table')) fail(`${where}: computed: a list of the child's list.computed keys, for a table`);
   if (node.cards?.markFirst !== undefined && (node.display === 'table' || node.order === undefined)) fail(`${where}: cards.markFirst marks the first card by \`order\`: it needs cards and an order field`);
+  if (node.exclusive !== undefined) {
+    if (!Array.isArray(node.exclusive) || node.exclusive.length === 0 || !node.exclusive.every(isFieldName)) fail(`${where}: exclusive: must list field names`);
+    if (new Set(node.exclusive).size !== node.exclusive.length) fail(`${where}: exclusive: a field is listed twice`);
+  }
   if (node.fields !== undefined) {
     if (!Array.isArray(node.fields) || node.fields.length === 0) fail(`${where}: fields: must list at least one field`);
     const listed = new Set<string>();

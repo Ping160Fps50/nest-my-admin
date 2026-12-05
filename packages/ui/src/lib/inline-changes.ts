@@ -34,6 +34,19 @@ export function inlineRowsOf(inline: FormLayoutInline, child: ResourceSchema, re
   return (read?.rows ?? []).map((row) => ({ key: String(row._id), id: String(row._id), record: row, values: toFormValues(fields, row) }));
 }
 
+/**
+ * The rows after one cell changed. Turning on an `exclusive` field (the «default» variant) turns it off in every other
+ * row that has it on, so at most one row holds it.
+ */
+export function withCellValue(rows: InlineRow[], key: string, name: string, value: FormValues[string], exclusive: readonly string[] = []): InlineRow[] {
+  const single = value === true && exclusive.includes(name);
+  return rows.map((row) => {
+    if (row.key === key) return { ...row, values: { ...row.values, [name]: value } };
+    if (single && row.values[name] === true) return { ...row, values: { ...row.values, [name]: false } };
+    return row;
+  });
+}
+
 /** A new, empty row. */
 export function newInlineRow(inline: FormLayoutInline, child: ResourceSchema, key: string): InlineRow {
   return { key, values: toFormValues(inlineFields(inline, child)) };
