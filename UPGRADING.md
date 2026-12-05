@@ -2,6 +2,13 @@
 
 Newest first. Upgrade all packages together (`nest-my-admin`, or every `@nest-my-admin/*` at one version).
 
+## Upgrading to 0.10.7
+
+Nothing to change. New:
+
+- Record forms, settings pages and action dialogs check a field when typing pauses (400 ms), with the same rules a save runs. They check only the fields that someone typed in. The message goes when the value is correct, and a server error goes when its field changes. An empty field that nobody touched shows «required» only on save. Inline rows are checked cell by cell in the same way.
+- `exclusive` on an inline node: yes/no fields that at most one row may have on, such as a product's default variant (`exclusive: ['isDefault']`). When you tick it in one row, the form unticks it in the other rows. Each name must be a `boolean` field that the inline shows, or boot fails. The server does not enforce the rule: keep it in your service or in a partial unique index.
+
 ## Upgrading to 0.10.6
 
 Nothing to change. Fixed: a record action (`POST /resources/:r/actions/:a`) now answers with the record as `GET` reads it, with `_inlines` and the record page's `_aside` and `_computed`. Before, the form started again from a record without `_inlines`: after an action it showed no inline rows, and a save that added a row was refused with "order must list every row; missing: …". New: a stored picture in an `image` field or an inline gallery has an open button (↗) that shows the full picture in a new tab.
