@@ -599,6 +599,11 @@ describe(`boot errors (${TEST_DB})`, () => {
     await expect(boot(Order, { inline: OrderLineAdmin, link: 'orderId', fields: ['qtty'] }, [OrderLineAdmin])).rejects.toThrow('fields: "qtty" is not on the OrderLine form (did you mean "qty"?)');
   });
 
+  test('`exclusive` names yes/no fields the inline shows', async () => {
+    await expect(boot(Order, { inline: OrderLineAdmin, link: 'orderId', fields: ['product', 'qty'], exclusive: ['position'] }, [OrderLineAdmin])).rejects.toThrow('exclusive: "position" is not a field the inline shows');
+    await expect(boot(Order, { inline: OrderLineAdmin, link: 'orderId', fields: ['product', 'qty'], exclusive: ['qty'] }, [OrderLineAdmin])).rejects.toThrow('exclusive: "qty" is not a yes/no field of OrderLine');
+  });
+
   test('a parent with a composite primary key', async () => {
     await expect(boot(Pair, { inline: PairItemAdmin }, [PairItemAdmin])).rejects.toThrow('BadParentAdmin: form.layout inline PairItemAdmin: inlines need a parent with a single-column primary key');
   });

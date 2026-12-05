@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { FieldSchema, FieldType, FormLayoutInline, ResourceSchema } from '@nest-my-admin/core/contract';
-import { inlineChangeSet, inlineErrorsOf, inlinePayload, inlineRowsOf, newInlineRow, type InlineRow } from './inline-changes';
+import { inlineChangeSet, inlineErrorsOf, inlinePayload, inlineRowsOf, newInlineRow, withCellValue, type InlineRow } from './inline-changes';
 
 const field = (name: string, type: FieldType, extra: Partial<FieldSchema> = {}): FieldSchema => ({
   name, label: name, type, nullable: false, primary: false, readonly: false, persisted: true, ...extra,
@@ -149,5 +149,26 @@ describe('inlineErrorsOf', () => {
         },
       },
     });
+  });
+});
+
+describe('withCellValue', () => {
+  const rows = [
+    { key: '1', id: '1', values: { sku: 'A', isDefault: true } },
+    { key: '2', id: '2', values: { sku: 'B', isDefault: false } },
+    { key: 'n1', values: { sku: '', isDefault: false } },
+  ];
+
+  test('ticking an exclusive field in one row unticks it in the others', () => {
+    const next = withCellValue(rows, '2', 'isDefault', true, ['isDefault']);
+    expect(next.map((row) => row.values.isDefault)).toEqual([false, true, false]);
+  });
+
+  test('unticking, other fields and non-exclusive fields change only their own cell', () => {
+    expect(withCellValue(rows, '1', 'isDefault', false, ['isDefault']).map((row) => row.values.isDefault)).toEqual([false, false, false]);
+    expect(withCellValue(rows, '2', 'isDefault', true).map((row) => row.values.isDefault)).toEqual([true, true, false]);
+    const typed = withCellValue(rows, 'n1', 'sku', 'C', ['isDefault']);
+    expect(typed.map((row) => row.values.sku)).toEqual(['A', 'B', 'C']);
+    expect(typed[0]).toBe(rows[0]); // untouched rows stay the same objects
   });
 });

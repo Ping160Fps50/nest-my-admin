@@ -151,6 +151,8 @@ export interface FormLayoutInline {
   markFirst?: string;
   /** Not on the form of a new record (rows are added once the parent exists). */
   existingOnly?: true;
+  /** Yes/no fields at most one row has on: ticking one row's unticks the others' (a product's «default» variant). */
+  exclusive?: string[];
 }
 
 /** Label and value rows in a card (an order's totals): a field of the record, or one of its computed columns (`_computed`). */
