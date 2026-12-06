@@ -53,7 +53,7 @@ test('order lines are added, edited, removed and reordered with one Save (M4-4)'
   await fillLine(row(page, 1), 'Chair', '4', '80');
   await row(page, 1).getByRole('button', { name: /^Move Lines row 2 up/ }).click();
   await page.keyboard.press('ControlOrMeta+s');
-  await expect(page.getByRole('status')).toContainText('saved');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('saved');
   expect((await linesOf(page, id)).map((line) => [line.description, line.quantity, line.position])).toEqual([
     ['Chair', 4, 0],
     ['Lamp', 5, 1],

@@ -406,7 +406,7 @@ test('bulk delete reports what it could not delete', async ({ page, isMobile }, 
   await expect(page.getByRole('region', { name: '3 selected' })).toBeVisible();
   await page.getByRole('button', { name: 'Delete selected' }).click();
   await page.getByRole('button', { name: 'Delete 3' }).click();
-  const summary = page.getByRole('status');
+  const summary = page.getByRole('main').getByRole('status');
   await expect(summary).toContainText('2 deleted · 1 failed');
   await expect(summary).toContainText('Bulk C: Active products cannot be deleted');
 });
@@ -583,7 +583,7 @@ test('leaving with unsaved changes asks first; Ctrl+S saves in place (M2-3 Revie
   await expect(page).toHaveURL(new RegExp(`${url}$`));
 
   await page.keyboard.press('Control+s');
-  await expect(page.getByRole('status').filter({ hasText: 'saved' })).toContainText('“Guarded lamp” saved.');
+  await expect(page.getByRole('main').getByRole('status').filter({ hasText: 'saved' })).toContainText('“Guarded lamp” saved.');
   await expect(page).toHaveURL(new RegExp(`${url}$`));
   await page.getByRole('button', { name: 'Cancel' }).click(); // saved: nothing to ask about
   await expect(page).toHaveURL(/\/admin\/product$/);
@@ -609,7 +609,7 @@ test('Duplicate prefills a copy without its SKU; Save & new opens an empty form'
   await page.getByRole('button', { name: 'Save & new' }).click();
 
   await expect(page).toHaveURL(/\/admin\/product\/new$/);
-  await expect(page.getByRole('status').filter({ hasText: 'saved' })).toContainText('“Twin lamp” saved.');
+  await expect(page.getByRole('main').getByRole('status').filter({ hasText: 'saved' })).toContainText('“Twin lamp” saved.');
   await expect(page.getByLabel('Name')).toHaveValue('');
   const copy = await (await page.request.get(`/admin/api/resources/product?search=TWIN2-${tag}`)).json();
   expect(copy.items[0]).toMatchObject({ name: 'Twin lamp', stock: 4, price: '15.00' });
@@ -627,7 +627,7 @@ test('Jalali dates: typed in any digits, picked from the calendar, and used in f
   await released.blur(); // leaving the input writes the date out in the chosen digits
   await expect(released).toHaveValue('1403/01/15');
   await page.keyboard.press('Control+s');
-  await expect(page.getByRole('status').filter({ hasText: 'saved' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('status').filter({ hasText: 'saved' })).toBeVisible();
   const id = decodeURIComponent(url.split('/').pop()!);
   expect((await (await page.request.get(`/admin/api/resources/product/${encodeURIComponent(id)}`)).json()).releasedOn).toBe('2024-04-03');
 

@@ -31,7 +31,7 @@ test('settings are saved; the secret is replaced and never shown again; a logo i
     if (request.method() === 'PATCH' && request.url().includes('/api/pages/shop')) patches.push(request.postDataJSON() as Record<string, unknown>);
   });
   const nextPatch = () => page.waitForRequest((request) => request.method() === 'PATCH' && request.url().includes('/api/pages/shop'));
-  const saved = page.getByRole('status').filter({ hasText: '“Shop settings” saved.' });
+  const saved = page.getByRole('main').getByRole('status').filter({ hasText: '“Shop settings” saved.' });
   const save = page.getByRole('button', { name: 'Save', exact: true });
   const secret = page.locator('[data-secret="paymentApiKey"]');
 

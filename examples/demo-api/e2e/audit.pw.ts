@@ -59,7 +59,7 @@ test('a product’s price is changed: the History tab shows the old and the new 
 
   // Ctrl+S on the History tab saves the form under it, and the history reloads with the change.
   await page.keyboard.press('ControlOrMeta+s');
-  await expect(page.getByRole('status').filter({ hasText: '“Audited lamp” saved.' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('status').filter({ hasText: '“Audited lamp” saved.' })).toBeVisible();
   await expect(entries(page)).toHaveCount(2);
   const changed = entries(page).first();
   await expect(changed).toContainText('Changed');
@@ -133,7 +133,7 @@ test('a salary change is recorded as changed, without its values (M4-3)', async 
   await page.getByLabel('Salary').fill('6789');
   await page.getByLabel('Position').fill('Lead tester');
   await page.keyboard.press('ControlOrMeta+s');
-  await expect(page.getByRole('status').filter({ hasText: 'saved.' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('status').filter({ hasText: 'saved.' })).toBeVisible();
   await page.getByRole('tab', { name: 'History' }).click();
   await expect(entries(page)).toHaveCount(2);
   for (const entry of [entries(page).first(), entries(page).nth(1)]) {
