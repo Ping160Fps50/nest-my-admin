@@ -21,6 +21,7 @@ import { Card } from '@/components/ui/card';
 import { ApiError, api, describeError } from '@/lib/api';
 import { shownErrors } from '@/lib/form-errors';
 import { useLocale, useT } from '@/i18n';
+import { toast } from '@/lib/toast';
 import { formatCell } from '@/lib/format';
 import { hasInlineErrors, inlineErrorsOf, inlinePayload, inlineRowsOf, type InlineErrors, type InlineRowsState } from '@/lib/inline-changes';
 import { applyFills, initiallyTyped, noteTyped } from '@/lib/fill-from';
@@ -211,6 +212,8 @@ function RecordForm({ schema, mode, id, record, source, saved, onChanged, tab: o
       void queryClient.invalidateQueries({ queryKey: historyKey(schema.name) });
       await queryClient.invalidateQueries({ queryKey: ['list', schema.name] });
       const title = typeof stored._title === 'string' ? stored._title : `#${String(stored._id)}`;
+      // A popup too, so the result shows wherever the save leads (the list, a new form or this one).
+      toast(t('form.savedName', { name: title }));
       if (then === 'stay' && mode === 'edit') {
         // Continue from what was stored; the record query refetches for `_readonly` and `_links`.
         const next = toFormValues(fields, stored);
@@ -256,6 +259,7 @@ function RecordForm({ schema, mode, id, record, source, saved, onChanged, tab: o
     mutationFn: () => api.remove(schema.name, id!, version),
     onSuccess: async () => {
       release();
+      toast(t('form.deletedName', { name: typeof record?._title === 'string' ? record._title : `#${id}` }));
       await queryClient.invalidateQueries({ queryKey: ['list', schema.name] });
       navigate(`/${schema.name}`);
       queryClient.removeQueries({ queryKey: ['record', schema.name, id] });

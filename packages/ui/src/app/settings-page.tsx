@@ -12,6 +12,7 @@ import { PageMessage } from '@/components/page-message';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useLocale, useT } from '@/i18n';
+import { toast } from '@/lib/toast';
 import { api, describeError } from '@/lib/api';
 import { shownErrors } from '@/lib/form-errors';
 import type { FormValue, FormValues } from '@/lib/form-values';
@@ -75,6 +76,7 @@ function SettingsForm({ page }: { page: PageResponse }) {
       live.reset();
       setFieldErrors({});
       setNotice(t('form.savedName', { name: stored.schema.label }));
+      toast(t('form.savedName', { name: stored.schema.label }));
     },
     onError: (error) => {
       const shown = shownErrors(error, names);

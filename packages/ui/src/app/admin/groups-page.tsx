@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLocale } from '@/i18n';
+import { toast } from '@/lib/toast';
 import { api, describeError } from '@/lib/api';
 import { runtimeConfig } from '@/lib/config';
 import { useSession } from '@/lib/queries';
@@ -83,6 +84,7 @@ function GroupEditor({ roles, group }: { roles: RbacRole[]; group?: RbacGroup })
   const save = useMutation({
     mutationFn: () => api.rbac.saveGroup({ name: name.trim(), label: toLocalized(label) ?? null, roles: chosen, members }, group?.id),
     onSuccess: async (saved) => {
+      toast(t('rbac.saved'));
       await queryClient.invalidateQueries({ queryKey: ['rbac'] });
       await queryClient.invalidateQueries({ queryKey: ['session'] });
       navigate(`/-/groups/${saved.id}`, { replace: true });
@@ -93,6 +95,7 @@ function GroupEditor({ roles, group }: { roles: RbacRole[]; group?: RbacGroup })
   const remove = useMutation({
     mutationFn: () => api.rbac.deleteGroup(group!.id),
     onSuccess: async () => {
+      toast(t('rbac.deleted'));
       await queryClient.invalidateQueries({ queryKey: ['rbac'] });
       navigate('/-/groups');
     },

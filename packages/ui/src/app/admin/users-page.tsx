@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLocale } from '@/i18n';
+import { toast } from '@/lib/toast';
 import { ApiError, api, describeError } from '@/lib/api';
 import { useSession } from '@/lib/queries';
 import { setViewingAs } from '@/lib/session';
@@ -144,6 +145,7 @@ function UserEditor({ user, roles, groups, capabilities }: { user?: RbacUser; ro
       return api.rbac.updateUser(user.id, { ...profile, roles: chosenRoles, groups: chosenGroups });
     },
     onSuccess: async (saved) => {
+      toast(t('rbac.saved'));
       await queryClient.invalidateQueries({ queryKey: ['rbac'] });
       setErrors({});
       setError(null);
