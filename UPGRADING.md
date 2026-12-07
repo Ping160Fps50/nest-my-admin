@@ -2,6 +2,10 @@
 
 Newest first. Upgrade all packages together (`nest-my-admin`, or every `@nest-my-admin/*` at one version).
 
+## Upgrading to 0.10.8
+
+Nothing to change. New: a short popup (toast) shows after a save or a delete, on record forms, settings pages, bulk deletes in a list, and the users, groups and roles pages. It also shows when the save goes to another page, such as the list or a new form. The texts are the UI keys `form.deletedName` and `rbac.deleted`; override them with `translate` (`ui.<key>`) as before.
+
 ## Upgrading to 0.10.7
 
 Nothing to change. New:
