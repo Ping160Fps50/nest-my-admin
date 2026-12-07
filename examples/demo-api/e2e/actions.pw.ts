@@ -101,7 +101,7 @@ test('an order is paid, shipped and another cancelled from the detail page (M4-2
   page.on('request', countSaves);
   await page.keyboard.press('ControlOrMeta+s');
   await expect(ship.getByLabel('Tracking code')).toHaveValue('TRK-TOO-EARLY');
-  await expect(page.getByRole('status').filter({ hasText: 'saved' })).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('status').filter({ hasText: 'saved' })).toHaveCount(0);
   await ship.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(ship).toBeHidden();
   page.off('request', countSaves);

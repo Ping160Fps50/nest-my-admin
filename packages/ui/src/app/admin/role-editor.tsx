@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLocale } from '@/i18n';
+import { toast } from '@/lib/toast';
 import { ApiError, api, describeError } from '@/lib/api';
 import { runtimeConfig } from '@/lib/config';
 import { useSession } from '@/lib/queries';
@@ -54,6 +55,7 @@ function RoleEditor({ catalog, role }: { catalog: RbacCatalog; role?: RbacRole }
       return role ? api.rbac.updateRole(role.name, body) : api.rbac.createRole({ name: name.trim(), ...body });
     },
     onSuccess: async (saved) => {
+      toast(t('rbac.saved'));
       await queryClient.invalidateQueries({ queryKey: ['rbac'] });
       await queryClient.invalidateQueries({ queryKey: ['session'] });
       navigate(`/-/roles/${encodeURIComponent(saved.name)}`, { replace: true });
@@ -64,6 +66,7 @@ function RoleEditor({ catalog, role }: { catalog: RbacCatalog; role?: RbacRole }
   const remove = useMutation({
     mutationFn: () => api.rbac.deleteRole(role!.name),
     onSuccess: async () => {
+      toast(t('rbac.deleted'));
       await queryClient.invalidateQueries({ queryKey: ['rbac'] });
       navigate('/-/roles');
     },

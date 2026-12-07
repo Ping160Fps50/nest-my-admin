@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs } from '@/components/ui/tabs';
 import { formatNumber, useT } from '@/i18n';
+import { toast } from '@/lib/toast';
 import { bulkActions, resourceActions, selectionResult } from '@/lib/actions';
 import { api, describeError } from '@/lib/api';
 import { useColumnPrefs, visibleColumns } from '@/lib/column-prefs';
@@ -68,6 +69,7 @@ export function ListPage() {
       setSelected(new Set());
       setConfirmingBulk(false);
       setBulkOutcome({ title: t('list.bulkDeleted', { count: result.ok.length }), result });
+      if (result.ok.length > 0) toast(t('list.bulkDeleted', { count: result.ok.length }));
       await queryClient.invalidateQueries({ queryKey: ['list', resource] });
     },
     onError: () => setConfirmingBulk(false),
