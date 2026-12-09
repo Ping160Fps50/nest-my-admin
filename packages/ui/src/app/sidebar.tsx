@@ -103,14 +103,19 @@ export function Sidebar({ title, logo, groups, menu, rail = false, onClose }: Si
   return (
     <nav aria-label={t('shell.resources')} className="flex h-full flex-col">
       <Brand title={title} logo={logo} rail={rail} onClose={onClose} />
-      <div className={cn('flex flex-1 flex-col gap-0.5 overflow-y-auto', rail ? 'items-center px-0 py-2.5' : 'p-2.5')}>
+      <div className={cn('flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto', rail ? 'items-center px-0 py-2.5' : 'p-2.5')}>
         {/* A curated menu starts with the dashboard (home), as the design does. */}
         {menu && <TopLink to="/" label={t('shell.dashboard')} icon={LayoutDashboard} rail={rail} large={!!onClose} end />}
         {sections.map((section) => render(section))}
+        {/* «Advanced» and «Admin» scroll with the menu (one scroll for all), after a divider; only the user stays put. */}
+        {(advanced || admin) && (
+          <div className={cn('mt-auto flex flex-col gap-1 border-t border-sidebar-border pt-2.5', rail && 'items-center self-stretch')}>
+            {advanced && render(advanced, true)}
+            {admin && render(admin, true)}
+          </div>
+        )}
       </div>
-      <div className={cn('flex flex-col gap-1 border-t border-sidebar-border', rail ? 'items-center px-0 py-2.5' : 'p-2.5')}>
-        {advanced && render(advanced, true)}
-        {admin && render(admin, true)}
+      <div className={cn('flex shrink-0 flex-col gap-1 border-t border-sidebar-border', rail ? 'items-center px-0 py-2.5' : 'p-2.5')}>
         <UserBlock rail={rail} />
       </div>
     </nav>
