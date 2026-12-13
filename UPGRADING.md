@@ -2,6 +2,17 @@
 
 Newest first. Upgrade all packages together (`nest-my-admin`, or every `@nest-my-admin/*` at one version).
 
+## Upgrading to 0.10.10
+
+Nothing to change, unless you override the UI key `date.placeholder` with `translate` (`ui.date.placeholder`): it now takes `{example}`, an example day in the field's calendar and digits. UI changes:
+
+- A menu badge with an exact count of zero is not shown; an estimate («~0») still is (#7).
+- Sign-in errors (a wrong password, a wrong two-factor code, too many attempts) are in the reader's language. New UI keys: `auth.wrong`, `auth.wrongCode`, `auth.tooMany` (#8).
+- A dashboard chart with only zeros says «Nothing in this period yet», and a table widget with no rows says «Nothing here yet». New UI keys: `dashboard.noData`, `dashboard.noRows` (#9).
+- A computed `title` column's subline in a right-to-left script keeps the page's font and direction; codes stay mono and left to right (#10).
+- An inline table shows a field's help once, as an info mark in its column header, not under every row (#11).
+- An empty date field's placeholder is an example day in the reader's calendar («مثلاً ۱۴۰۴/۰۱/۰۱», «e.g. 2025-03-21») (#12).
+
 ## Upgrading to 0.10.9
 
 Nothing to change. Fixed: the sidebar menu scrolls again. The menu, «Advanced» and «Admin» now scroll together, and only the user block stays fixed at the bottom. Before, an open «Advanced» or «Admin» list pushed the menu down to nothing.
