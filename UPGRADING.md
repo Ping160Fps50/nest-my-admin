@@ -2,6 +2,13 @@
 
 Newest first. Upgrade all packages together (`nest-my-admin`, or every `@nest-my-admin/*` at one version).
 
+## Upgrading to 0.10.12
+
+Nothing to change. UI changes:
+
+- A relation picker's list opens over the page, so an inline table no longer cuts it off. In a wide inline table, the row's buttons stay in view, and a yes/no column is only as wide as it needs (#14).
+- The sign-in page has a new look, and an eye button shows the typed password. New UI keys: `auth.showPassword`, `auth.hidePassword` (#15).
+
 ## Upgrading to 0.10.11
 
 Nothing to change. Fixed: on Postgres 18 and later, a delete that an `ON DELETE RESTRICT` foreign key refuses is a 409 «Other records still refer to this record». Before, it was an internal error (500) (#13).
